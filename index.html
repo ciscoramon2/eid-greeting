@@ -190,10 +190,136 @@
     ::-webkit-scrollbar { width: 5px; }
     ::-webkit-scrollbar-track { background: #030f0a; }
     ::-webkit-scrollbar-thumb { background: #C9A84C55; border-radius: 10px; }
+
+    /* ===== SHOOTING STAR ===== */
+    .shooting-star {
+      position: fixed;
+      width: 2px; height: 2px;
+      background: white;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      animation: shoot var(--dur, 1.2s) var(--delay, 0s) linear forwards;
+      top: var(--top);
+      left: var(--left);
+    }
+    @keyframes shoot {
+      0%   { transform: translate(0,0) scaleX(1); opacity: 1; }
+      100% { transform: translate(300px, 200px) scaleX(80); opacity: 0; }
+    }
+
+    /* ===== SPARKLE POP ===== */
+    .sparkle-pop {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      animation: sparklePop 0.7s ease forwards;
+    }
+    @keyframes sparklePop {
+      0%   { transform: scale(0) rotate(0deg);    opacity: 1; }
+      60%  { transform: scale(1.5) rotate(180deg); opacity: 0.8; }
+      100% { transform: scale(0) rotate(360deg);  opacity: 0; }
+    }
+
+    /* ===== HALO RING ===== */
+    .halo-ring {
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.12);
+      animation: haloExpand 4s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes haloExpand {
+      0%   { width: 80px;  height: 80px;  opacity: 0.7; }
+      100% { width: 700px; height: 700px; opacity: 0; }
+    }
+
+    /* ===== SLOW ROTATE ===== */
+    .rotate-slow { animation: rotateSlow 30s linear infinite; }
+    @keyframes rotateSlow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    .rotate-reverse { animation: rotateReverse 22s linear infinite; }
+    @keyframes rotateReverse { from{transform:rotate(0deg)} to{transform:rotate(-360deg)} }
+
+    /* ===== GOLD BORDER PULSE ===== */
+    .gold-border-pulse { animation: borderPulse 2.5s ease-out infinite; }
+    @keyframes borderPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(201,168,76,0.5); }
+      70%  { box-shadow: 0 0 0 16px rgba(201,168,76,0); }
+      100% { box-shadow: 0 0 0 0 rgba(201,168,76,0); }
+    }
+
+    /* ===== SPARKLE STARS ===== */
+    .spark-star {
+      position: absolute;
+      animation: sparkOrbit var(--dur,4s) ease-in-out infinite;
+      animation-delay: var(--delay,0s);
+    }
+    @keyframes sparkOrbit {
+      0%,100% { transform: translateY(0) scale(1);   opacity: 0.7; }
+      50%      { transform: translateY(-14px) scale(1.4); opacity: 1; }
+    }
+
+    /* ===== AMBIENT GLOW BLOBS ===== */
+    .glow-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      animation: blobDrift 12s ease-in-out infinite alternate;
+    }
+    @keyframes blobDrift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(50px,35px) scale(1.2); }
+    }
+
+    /* ===== CARD HOVER ===== */
+    .blessing-card {
+      transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+    }
+    .blessing-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 24px 55px rgba(0,0,0,0.5), 0 0 35px rgba(201,168,76,0.25);
+      border-color: rgba(201,168,76,0.55) !important;
+    }
+
+    /* ===== ANIMATED FOOTER LINE ===== */
+    .footer-glow {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #C9A84C, #10b981, #C9A84C, transparent);
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+
+    /* ===== TYPEWRITER ===== */
+    .typewriter-text { border-right: 2px solid #C9A84C; white-space: nowrap; overflow: hidden; }
+
+    /* ===== MARQUEE STRIP ===== */
+    .marquee-inner {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 18s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
   </style>
 </head>
 
 <body class="geo-pattern" x-cloak>
+
+  <!-- ===== AMBIENT GLOW BLOBS ===== -->
+  <div class="glow-blob w-96 h-96 bg-emerald-700" style="top:-10%;left:-10%;opacity:0.13;animation-delay:0s;"></div>
+  <div class="glow-blob w-80 h-80 bg-yellow-600" style="top:30%;right:-8%;opacity:0.09;animation-delay:3s;animation-direction:alternate-reverse;"></div>
+  <div class="glow-blob w-72 h-72 bg-emerald-600" style="bottom:10%;left:20%;opacity:0.10;animation-delay:6s;"></div>
+
+  <!-- ===== SHOOTING STARS CONTAINER ===== -->
+  <div id="shooting-stars" aria-hidden="true"></div>
 
   <!-- ===== BACKGROUND CANVAS (stars + particles) ===== -->
   <canvas id="bg-canvas"></canvas>
@@ -271,8 +397,13 @@
          HEADER SECTION
     ============================================================ -->
     <header class="relative pt-8 pb-4 px-4 text-center overflow-hidden">
+      <!-- Halo rings -->
+      <div class="halo-ring" style="animation-delay:0s;"></div>
+      <div class="halo-ring" style="animation-delay:1.3s;"></div>
+      <div class="halo-ring" style="animation-delay:2.6s;"></div>
+
       <!-- decorative top bar -->
-      <div class="gold-divider mb-6 mx-auto max-w-2xl"></div>
+      <div class="footer-glow mb-6 mx-auto max-w-2xl"></div>
 
       <!-- Logos Row -->
       <!-- 🖼️ Replace src="" with actual logo URLs or paths -->
@@ -280,33 +411,49 @@
 
         <!-- KWASU Logo -->
         <div class="animate-float" style="animation-delay:0s">
-          <div class="logo-ring w-20 h-20 md:w-28 md:h-28 rounded-full flex items-center justify-center overflow-hidden mx-auto">
-            <!-- 🖼️ INSERT KWASU LOGO: replace this SVG placeholder with: <img src="kwasu-logo.png" alt="KWASU Logo" class="w-full h-full object-contain p-2" /> -->
-            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-14 h-14 md:w-20 md:h-20">
+          <div class="logo-ring gold-border-pulse w-20 h-20 md:w-28 md:h-28 rounded-full flex items-center justify-center overflow-hidden mx-auto">
+           <img src="./Kwasutrans.png" alt="KWASU Logo" class="w-full h-full object-contain p-2" />
+            <!-- <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-14 h-14 md:w-20 md:h-20">
               <circle cx="40" cy="40" r="34" stroke="#C9A84C" stroke-width="1.5"/>
               <text x="40" y="32" text-anchor="middle" fill="#C9A84C" font-size="9" font-family="Georgia" font-weight="bold">KWASU</text>
               <rect x="18" y="36" width="44" height="1" fill="#C9A84C44"/>
               <text x="40" y="50" text-anchor="middle" fill="#10b981" font-size="6" font-family="Georgia">University</text>
               <circle cx="40" cy="58" r="3" fill="#C9A84C" opacity="0.7"/>
-            </svg>
+            </svg> -->
           </div>
           <p class="text-xs text-gold/70 mt-2 font-body tracking-widest uppercase">KWASU</p>
         </div>
 
-        <!-- Center Crescent Divider -->
-        <div class="crescent-glow text-4xl md:text-5xl animate-glow-pulse select-none">🌙</div>
+        <!-- Center rotating ornament + Crescent -->
+        <div class="relative flex items-center justify-center w-20 h-20">
+          <!-- Outer rotating ring -->
+          <svg class="rotate-slow absolute inset-0 w-full h-full" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="36" stroke="url(#haloGrad)" stroke-width="0.8" stroke-dasharray="4 6"/>
+            <defs>
+              <linearGradient id="haloGrad" x1="0" y1="0" x2="80" y2="80">
+                <stop offset="0%" stop-color="#C9A84C" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <!-- Inner reverse ring -->
+          <svg class="rotate-reverse absolute inset-0 w-3/4 h-3/4 m-auto" style="left:12.5%;top:12.5%" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="30" cy="30" r="26" stroke="#C9A84C" stroke-width="0.5" stroke-dasharray="2 8" opacity="0.5"/>
+          </svg>
+          <div class="crescent-glow text-3xl md:text-4xl animate-glow-pulse select-none z-10">🌙</div>
+        </div>
 
         <!-- NACOS Logo -->
         <div class="animate-float" style="animation-delay:1.5s">
-          <div class="logo-ring w-20 h-20 md:w-28 md:h-28 rounded-full flex items-center justify-center overflow-hidden mx-auto">
-            <!-- 🖼️ INSERT NACOS LOGO: replace this SVG placeholder with: <img src="nacos-logo.png" alt="NACOS Logo" class="w-full h-full object-contain p-2" /> -->
-            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-14 h-14 md:w-20 md:h-20">
+          <div class="logo-ring gold-border-pulse w-20 h-20 md:w-28 md:h-28 rounded-full flex items-center justify-center overflow-hidden mx-auto">
+            <img src="./nacoslogotrans.png" alt="NACOS Logo" class="w-full h-full object-contain p-2" />
+            <!-- <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-14 h-14 md:w-20 md:h-20">
               <circle cx="40" cy="40" r="34" stroke="#C9A84C" stroke-width="1.5"/>
               <text x="40" y="32" text-anchor="middle" fill="#C9A84C" font-size="9" font-family="Georgia" font-weight="bold">NACOS</text>
               <rect x="18" y="36" width="44" height="1" fill="#C9A84C44"/>
               <text x="40" y="50" text-anchor="middle" fill="#10b981" font-size="6" font-family="Georgia">Computing</text>
               <polygon points="40,56 43,62 37,62" fill="#C9A84C" opacity="0.7"/>
-            </svg>
+            </svg> -->
           </div>
           <p class="text-xs text-gold/70 mt-2 font-body tracking-widest uppercase">NACOSITE</p>
         </div>
@@ -315,7 +462,7 @@
       <!-- Tagline -->
       <p class="text-emerald-400/80 font-body text-sm tracking-[0.2em] uppercase">Kwara State University — Computing Students Association</p>
 
-      <div class="gold-divider mt-6 mx-auto max-w-2xl"></div>
+      <div class="footer-glow mt-6 mx-auto max-w-2xl"></div>
     </header>
 
     <!-- ============================================================
@@ -325,23 +472,40 @@
 
       <!-- Floating lanterns (CSS only) -->
       <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div class="lantern" style="left:8%;--speed:8s;--delay:0s;">🏮</div>
-        <div class="lantern" style="left:25%;--speed:10s;--delay:2s;">🏮</div>
-        <div class="lantern" style="left:72%;--speed:7.5s;--delay:1s;">🏮</div>
-        <div class="lantern" style="left:88%;--speed:9s;--delay:3s;">🏮</div>
+        <div class="lantern" style="left:5%;--speed:8s;--delay:0s;font-size:1.8rem;">🏮</div>
+        <div class="lantern" style="left:18%;--speed:10s;--delay:2s;font-size:1.3rem;">🏮</div>
+        <div class="lantern" style="left:72%;--speed:7.5s;--delay:1s;font-size:1.5rem;">🏮</div>
+        <div class="lantern" style="left:88%;--speed:9s;--delay:3s;font-size:1.2rem;">🏮</div>
+        <div class="lantern" style="left:50%;--speed:11s;--delay:4s;font-size:1rem;">🏮</div>
+        <!-- floating stars -->
+        <span class="spark-star" style="top:10%;left:10%;--dur:5s;--delay:0s;font-size:1rem;">✨</span>
+        <span class="spark-star" style="top:15%;right:12%;--dur:6s;--delay:1s;font-size:0.8rem;">⭐</span>
+        <span class="spark-star" style="top:70%;left:5%;--dur:4s;--delay:2s;font-size:0.9rem;">✦</span>
+        <span class="spark-star" style="top:60%;right:6%;--dur:7s;--delay:0.5s;font-size:1.1rem;">🌟</span>
+        <span class="spark-star" style="top:30%;left:3%;--dur:5.5s;--delay:1.5s;font-size:0.7rem;color:#C9A84C;">✦</span>
+        <span class="spark-star" style="top:80%;right:15%;--dur:6s;--delay:3s;font-size:0.7rem;color:#C9A84C;">✦</span>
       </div>
 
-      <!-- Arabic Bismillah styling -->
+      <!-- Arabic Bismillah -->
       <p class="font-display text-gold/50 text-xl md:text-3xl mb-2 animate-fade-in" style="animation-delay:0.2s; direction:rtl;">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
 
       <!-- Main Eid Mubarak Heading -->
       <div class="relative inline-block mb-6">
+        <!-- sparkle constellation around heading -->
+        <span class="spark-star text-gold" style="top:-30px;left:-20px;--dur:3.5s;--delay:0s;font-size:1.2rem;">✦</span>
+        <span class="spark-star text-gold/60" style="top:-20px;right:-30px;--dur:4.5s;--delay:0.8s;font-size:0.9rem;">✦</span>
+        <span class="spark-star text-gold" style="bottom:-10px;left:10%;--dur:5s;--delay:0.4s;font-size:0.8rem;">✦</span>
+        <span class="spark-star text-gold/70" style="bottom:-15px;right:10%;--dur:4s;--delay:1.2s;font-size:1rem;">✦</span>
+
         <h1 class="shimmer-text font-display font-bold text-6xl md:text-8xl lg:text-9xl leading-none animate-glow-pulse">
           Eid Mubarak
         </h1>
         <span class="absolute -top-4 -right-6 text-3xl md:text-4xl animate-float" style="animation-delay:0.5s">🎉</span>
         <span class="absolute -bottom-2 -left-4 text-2xl md:text-3xl animate-float" style="animation-delay:1s">✨</span>
       </div>
+
+      <!-- Glowing subtitle underline -->
+      <div class="footer-glow max-w-xs mx-auto mb-6" style="height:1px;"></div>
 
       <!-- Subheading -->
       <p class="font-body text-emerald-200/90 text-base md:text-xl max-w-2xl mx-auto leading-relaxed animate-slide-up" style="animation-delay:0.4s">
@@ -354,7 +518,7 @@
       <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
         <button
           @click="showModal = true; triggerConfetti();"
-          class="wish-btn px-8 py-4 rounded-2xl font-body font-bold text-emerald-900 text-base shadow-lg"
+          class="wish-btn gold-border-pulse px-8 py-4 rounded-2xl font-body font-bold text-emerald-900 text-base shadow-lg"
         >
           💌 Send Eid Wishes
         </button>
@@ -366,12 +530,26 @@
         </button>
       </div>
 
-      <!-- Eid countdown or date badge -->
+      <!-- Eid date badge -->
       <div class="inline-flex items-center gap-2 mt-8 px-5 py-2 rounded-full glass-card text-sm text-gold/80 font-body">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         Eid Al-Fitr 2025 • 1 Shawwal 1446 AH
       </div>
     </section>
+
+    <!-- ============================================================
+         MARQUEE STRIP
+    ============================================================ -->
+    <div class="overflow-hidden py-3 border-y border-gold/10 bg-emerald-900/10 my-2">
+      <div class="marquee-inner text-gold/60 font-body text-sm font-medium">
+        <span>🌙 Eid Mubarak</span><span>✦</span><span>تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ</span><span>✦</span>
+        <span>🎉 KWASU NACOSITE</span><span>✦</span><span>Eid Al-Fitr 2025</span><span>✦</span>
+        <span>🕌 1 Shawwal 1446 AH</span><span>✦</span><span>May Allah accept our ibadah</span><span>✦</span>
+        <span>🌙 Eid Mubarak</span><span>✦</span><span>تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ</span><span>✦</span>
+        <span>🎉 KWASU NACOSITE</span><span>✦</span><span>Eid Al-Fitr 2025</span><span>✦</span>
+        <span>🕌 1 Shawwal 1446 AH</span><span>✦</span><span>May Allah accept our ibadah</span><span>✦</span>
+      </div>
+    </div>
 
     <!-- ============================================================
          DECORATIVE MOSQUE SECTION
@@ -465,19 +643,19 @@
       <div class="max-w-3xl mx-auto">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <!-- Card 1 -->
-          <div class="glass-card rounded-2xl p-6 text-center hover:border-gold/40 transition duration-300">
+          <div class="glass-card blessing-card rounded-2xl p-6 text-center border border-gold/20">
             <span class="text-4xl block mb-3">☮️</span>
             <h3 class="font-display text-gold text-lg font-semibold mb-1">Peace</h3>
             <p class="font-body text-emerald-300/70 text-sm">May your heart be filled with serenity and tranquility this Eid.</p>
           </div>
           <!-- Card 2 -->
-          <div class="glass-card rounded-2xl p-6 text-center hover:border-gold/40 transition duration-300">
+          <div class="glass-card blessing-card rounded-2xl p-6 text-center border border-gold/20">
             <span class="text-4xl block mb-3">🌟</span>
             <h3 class="font-display text-gold text-lg font-semibold mb-1">Joy</h3>
             <p class="font-body text-emerald-300/70 text-sm">Wishing you endless happiness and laughter with your loved ones.</p>
           </div>
           <!-- Card 3 -->
-          <div class="glass-card rounded-2xl p-6 text-center hover:border-gold/40 transition duration-300">
+          <div class="glass-card blessing-card rounded-2xl p-6 text-center border border-gold/20">
             <span class="text-4xl block mb-3">📈</span>
             <h3 class="font-display text-gold text-lg font-semibold mb-1">Prosperity</h3>
             <p class="font-body text-emerald-300/70 text-sm">May Allah open doors of blessings and success for all NACOSITES.</p>
@@ -490,18 +668,18 @@
          FOOTER
     ============================================================ -->
     <footer class="relative pt-12 pb-8 px-4 text-center reveal" id="footer-section">
-      <div class="gold-divider mb-8 mx-auto max-w-2xl"></div>
+      <div class="footer-glow mb-8 mx-auto max-w-2xl"></div>
 
-      <!-- Logo small repeat -->
-      <div class="flex justify-center gap-2 mb-4">
-        <span class="text-gold/30 text-xs">✦</span>
-        <span class="text-gold/60 text-xs">✦</span>
-        <span class="text-gold text-xs">✦</span>
-        <span class="text-gold/60 text-xs">✦</span>
-        <span class="text-gold/30 text-xs">✦</span>
+      <!-- twinkling star row -->
+      <div class="flex justify-center gap-3 mb-3">
+        <span class="text-gold/20 animate-star-twinkle text-sm" style="--delay:0s">✦</span>
+        <span class="text-gold/50 animate-star-twinkle text-xs" style="--delay:0.3s">✦</span>
+        <span class="text-gold animate-star-twinkle text-base" style="--delay:0.6s">✦</span>
+        <span class="text-gold/50 animate-star-twinkle text-xs" style="--delay:0.9s">✦</span>
+        <span class="text-gold/20 animate-star-twinkle text-sm" style="--delay:1.2s">✦</span>
       </div>
 
-      <p class="font-display text-gold text-xl md:text-2xl font-semibold mb-1">From KWASU NACOSITE 💚</p>
+      <p class="font-display text-gold text-xl md:text-2xl font-semibold mb-1 animate-glow-pulse">From KWASU NACOSITE 💚</p>
       <p class="font-body text-emerald-400/60 text-sm mb-6">Kwara State University · Association of Computing Students</p>
 
       <!-- Social Media Placeholders -->
@@ -555,22 +733,26 @@
           this.initAudio();
           this.initCanvas();
           this.initScrollReveal();
+          this.initShootingStars();
+          this.initSparkleOnClick();
           setTimeout(() => this.triggerConfetti(), 800);
         },
 
         initAudio() {
           const audio = document.getElementById('nasheed-audio');
-          // Attempt autoplay; browser policy may block it — user can unmute
-          const tryPlay = () => {
-            audio.volume = 0.5;
-            audio.play().catch(() => {
-              this.isMuted = true; // If blocked, show muted state
-            });
-          };
-          document.addEventListener('click', () => {
-            if (audio.paused && !this.isMuted) audio.play();
-          }, { once: true });
-          tryPlay();
+          audio.volume = 0.6;
+          // Try autoplay immediately (unmuted by default)
+          audio.play().catch(() => {
+            // Browser blocked autoplay — wait for first user interaction
+            this.isMuted = true;
+            const unlock = () => {
+              audio.play().then(() => { this.isMuted = false; }).catch(() => {});
+              document.removeEventListener('click', unlock);
+              document.removeEventListener('touchstart', unlock);
+            };
+            document.addEventListener('click', unlock);
+            document.addEventListener('touchstart', unlock);
+          });
         },
 
         toggleAudio() {
@@ -686,6 +868,43 @@
 
           window.addEventListener('resize', () => { resize(); initParticles(); });
           resize(); initParticles(); animate();
+        },
+
+        initShootingStars() {
+          const container = document.getElementById('shooting-stars');
+          const spawn = () => {
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+            star.style.setProperty('--top', Math.random() * 60 + '%');
+            star.style.setProperty('--left', Math.random() * 80 + '%');
+            star.style.setProperty('--dur', (0.8 + Math.random() * 1) + 's');
+            star.style.setProperty('--delay', '0s');
+            star.style.width = '3px';
+            star.style.height = '3px';
+            star.style.background = Math.random() > 0.5 ? 'white' : '#C9A84C';
+            star.style.boxShadow = '0 0 6px 2px rgba(255,255,255,0.8)';
+            container.appendChild(star);
+            setTimeout(() => star.remove(), 2500);
+          };
+          spawn();
+          setInterval(spawn, 2800);
+        },
+
+        initSparkleOnClick() {
+          document.addEventListener('click', (e) => {
+            for (let i = 0; i < 8; i++) {
+              const s = document.createElement('div');
+              s.className = 'sparkle-pop';
+              const size = 4 + Math.random() * 8;
+              s.style.width = size + 'px';
+              s.style.height = size + 'px';
+              s.style.left = (e.clientX + (Math.random()-0.5)*40) + 'px';
+              s.style.top  = (e.clientY + (Math.random()-0.5)*40) + 'px';
+              s.style.background = Math.random()>0.5 ? '#C9A84C' : '#10b981';
+              document.body.appendChild(s);
+              setTimeout(() => s.remove(), 800);
+            }
+          });
         },
 
         initScrollReveal() {
